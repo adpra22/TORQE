@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: torch_postgres
+    environment:
+      POSTGRES_USER: torch_admin
+      POSTGRES_PASSWORD: torch_dev_password
+      POSTGRES_DB: torch_db
+    ports:
+      - "5433:5432"  # Using 5433 externally since 5432 is in use
+    volumes:
+      - torch_postgres_data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U torch_admin -d torch_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - torch_network
+
+  # pgAdmin for visual database management (optional)
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: torch_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@torch.dev
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    ports:
+      - "5050:80"
+    volumes:
+      - torch_pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - torch_network
+
+  # Backend API Server (uncomment when ready)
+  # api:
+  #   build:
+  #     context: ./server
+  #     dockerfile: Dockerfile
+  #   container_name: torch_api
+  #   environment:
+  #     NODE_ENV: development
+  #     PORT: 3001
+  #     DB_HOST: postgres
+  #     DB_PORT: 5432
+  #     DB_USER: torch_admin
+  #     DB_PASSWORD: torch_dev_password
+  #     DB_NAME: torch_db
+  #     JWT_SECRET: your-super-secret-jwt-key-change-in-production
+  #   ports:
+  #     - "3001:3001"
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   networks:
+  #     - torch_network
+  #   volumes:
+  #     - ./server:/app
+  #     - /app/node_modules
+
+volumes:
+  torch_postgres_data:
+    driver: local
+  torch_pgadmin_data:
+    driver: local
+
+networks:
+  torch_network:
+    driver: bridge

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Flame -->
+  <path d="M16 2c-2 4-6 6-6 11 0 4 2.5 7 6 7s6-3 6-7c0-5-4-7-6-11z" fill="#F97316"/>
+  <path d="M16 6c-1.5 3-4 4.5-4 8 0 2.5 1.8 4.5 4 4.5s4-2 4-4.5c0-3.5-2.5-5-4-8z" fill="#FDBA74"/>
+  <!-- Handle -->
+  <rect x="13" y="19" width="6" height="11" rx="1" fill="#78350F"/>
+  <rect x="12" y="19" width="8" height="3" rx="1" fill="#92400E"/>
+</svg>
